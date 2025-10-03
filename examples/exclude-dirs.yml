@@ -1,0 +1,52 @@
+# Example: Encrypt everything except specified directories
+# Use this when you want to encrypt most of your codebase but exclude certain areas
+
+version: 1
+mode: exclude-dirs
+
+# Directories and patterns to EXCLUDE from encryption
+exclude:
+  - .git             # Git metadata (automatically excluded anyway)
+  - __pycache__      # Python bytecode cache
+  - node_modules     # Node.js dependencies
+  - _build           # Build artifacts
+  - dist             # Distribution files
+  - .venv            # Python virtual environment
+  - venv             # Alternative venv name
+  - "*.log"          # Log files (glob pattern)
+  - "*.pyc"          # Python compiled files
+  - ".pytest_cache"  # Pytest cache
+  - ".mypy_cache"    # Mypy cache
+  - htmlcov          # Coverage reports
+
+# Examples for different project types:
+#
+# For Erlang/Elixir projects, add:
+#   - _build/
+#   - deps/
+#   - .elixir_ls/
+#
+# For Rust projects, add:
+#   - target/
+#   - Cargo.lock
+#
+# For JavaScript/TypeScript projects, add:
+#   - node_modules/
+#   - dist/
+#   - build/
+#
+# For documentation, add:
+#   - docs/_build/
+#   - site/
+
+# File watching configuration
+watch:
+  enabled: true
+  debounce_ms: 500
+  auto_stage: true
+
+# Reporting configuration
+report:
+  format: both
+  output_dir: .gitcrypt-reports
+  verbose: true

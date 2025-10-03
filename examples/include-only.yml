@@ -1,0 +1,46 @@
+# Example: Encrypt only specified directories
+# Use this when you only want to protect specific parts of your codebase
+
+version: 1
+mode: include-only
+
+# Directories and patterns to INCLUDE in encryption
+# Everything else will remain unencrypted
+include:
+  - src/              # Source code directory
+  - lib/              # Library directory
+  - config/secrets/   # Secrets configuration
+  - "*.secret"        # Files ending in .secret
+  - "*.key"           # Key files
+  - ".env.production" # Production environment file
+
+# Examples for different scenarios:
+#
+# Protect only proprietary algorithms:
+#   - src/algorithms/
+#   - src/core/
+#
+# Protect only business logic:
+#   - src/business/
+#   - lib/proprietary/
+#
+# Protect only configuration:
+#   - config/
+#   - "*.env"
+#   - "secrets.yml"
+#
+# Protect only documentation (unusual but possible):
+#   - docs/internal/
+#   - docs/proprietary/
+
+# File watching configuration
+watch:
+  enabled: false  # Usually disabled for include-only mode
+  debounce_ms: 500
+  auto_stage: false
+
+# Reporting configuration
+report:
+  format: both
+  output_dir: .gitcrypt-reports
+  verbose: true

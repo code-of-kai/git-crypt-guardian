@@ -1,0 +1,24 @@
+# Example: Encrypt everything in the repository
+# Use this when you want maximum protection for your entire codebase
+
+version: 1
+mode: all
+
+# File watching configuration
+watch:
+  enabled: true
+  debounce_ms: 500  # Wait 500ms after file changes before staging
+  auto_stage: true  # Automatically stage changed files
+
+# Reporting configuration
+report:
+  format: both  # Output to terminal and file
+  output_dir: .gitcrypt-reports
+  verbose: true
+
+# Note: Even with 'all' mode, these files are NEVER encrypted:
+# - .gitattributes
+# - .gitignore
+# - .gitmodules
+# - .git/ directory
+# - .gitcrypt-guardian.yml
