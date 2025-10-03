@@ -73,8 +73,16 @@ class PatternProcessor:
 
     def _generate_exclude_mode(self) -> List[str]:
         """Generate patterns for 'exclude-dirs' mode."""
-        lines = ["# Exclusions (do not encrypt)"]
+        lines = []
 
+        # First, encrypt everything
+        lines.append("# Encrypt everything by default")
+        lines.append(f"** {self.GIT_CRYPT_FILTER}")
+        lines.append(f"** {self.GIT_CRYPT_MERGE}")
+        lines.append("")
+
+        # Then add exclusions (these override the above patterns)
+        lines.append("# Exclusions (do not encrypt)")
         for pattern in self.config.exclude_patterns:
             # Normalize pattern
             if pattern.endswith("/"):
@@ -89,11 +97,6 @@ class PatternProcessor:
                     lines.append(f"{pattern}/** !filter !diff")
                 else:
                     lines.append(f"{pattern} !filter !diff")
-
-        lines.append("")
-        lines.append("# Encrypt everything else")
-        lines.append(f"** {self.GIT_CRYPT_FILTER}")
-        lines.append(f"** {self.GIT_CRYPT_MERGE}")
 
         return lines
 
