@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "git-crypt-guardian"
-version = "0.1.0"
+version = "0.1.1"
 description = "Professional automation and management tool for git-crypt with background file watching, whole-codebase encryption, and comprehensive reporting"
 readme = "README.md"
 requires-python = ">=3.10"

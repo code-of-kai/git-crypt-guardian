@@ -8,7 +8,7 @@ This package provides:
 - Three encryption modes: all, exclude-dirs, include-only
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __author__ = "Kai Taylor"
 __license__ = "MIT"
 

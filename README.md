@@ -83,13 +83,19 @@ pip install -e .
    git-crypt init
    ```
 
-2. **Initialize git-crypt-guardian**:
+2. **CRITICAL: Export your encryption key immediately**:
+   ```bash
+   git-crypt export-key ~/safe-location/repo-name.key
+   # Store this key securely! You'll need it to unlock later.
+   ```
+
+3. **Initialize git-crypt-guardian**:
    ```bash
    git-crypt-guardian init
    ```
    This creates a `.gitcrypt-guardian.yml` configuration file.
 
-3. **Edit configuration** to specify what to encrypt:
+4. **Edit configuration** to specify what to encrypt:
    ```yaml
    # .gitcrypt-guardian.yml
    version: 1
@@ -101,17 +107,17 @@ pip install -e .
      - _build
    ```
 
-4. **Validate your configuration**:
+5. **Validate your configuration**:
    ```bash
    git-crypt-guardian validate
    ```
 
-5. **Apply encryption** (generates `.gitattributes`):
+6. **Apply encryption** (generates `.gitattributes`):
    ```bash
    git-crypt-guardian apply
    ```
 
-6. **Start background watcher** (optional):
+7. **Start background watcher** (optional):
    ```bash
    git-crypt-guardian start
    ```
@@ -212,6 +218,127 @@ See our [performance documentation](docs/performance.md) for detailed benchmarks
 ⚠️ **Merge conflicts:** Encrypted files appear as binary blobs, making conflicts harder to resolve manually.
 
 ⚠️ **Team collaboration:** All team members need git-crypt keys (GPG keys or symmetric key file) to decrypt and work with the repository.
+
+## Key Management Best Practices
+
+### CRITICAL: Export Your Key First!
+
+**Before locking your repository for the first time**, export your encryption key:
+
+```bash
+# Export symmetric key (REQUIRED)
+git-crypt export-key ~/safe-location/project-name.key
+
+# Store this key securely:
+# - Password manager (1Password, LastPass, etc.)
+# - Encrypted backup drive
+# - Company secrets vault
+```
+
+**Why this matters:**
+- Running `git-crypt lock` without exporting the key first will **lock you out permanently**
+- You cannot decrypt your files without the key
+- Re-running `git-crypt init` generates a NEW key - old encrypted data becomes inaccessible
+
+### Unlocking a Repository
+
+```bash
+# With symmetric key
+git-crypt unlock /path/to/project-name.key
+
+# With GPG (if you've added GPG users)
+git-crypt unlock  # Uses your GPG key automatically
+```
+
+### Team Collaboration Options
+
+**Option 1: Symmetric Key (Simple, Single User)**
+```bash
+git-crypt init
+git-crypt export-key team-key.key
+# Share team-key.key securely with collaborators
+```
+
+**Option 2: GPG Keys (Better for Teams)**
+```bash
+git-crypt init
+git-crypt add-gpg-user user1@example.com
+git-crypt add-gpg-user user2@example.com
+# Each team member can decrypt with their own GPG key
+```
+
+### Backup Strategy
+
+1. **Export key immediately** after `git-crypt init`
+2. **Store in multiple secure locations**
+3. **Share with team securely** (never commit key to repository!)
+4. **Document key location** in team wiki/docs
+5. **Test unlocking** on another machine before deleting your working copy
+
+## How .gitattributes Pattern Matching Works
+
+Understanding how git-crypt uses `.gitattributes` patterns is crucial for proper encryption.
+
+### Pattern Matching Rules
+
+**Last matching pattern wins:**
+```gitattributes
+# WRONG - exclusions don't work
+*.log !filter !diff         # Exclude logs
+** filter=git-crypt          # But ** comes last, so logs get encrypted!
+
+# CORRECT - exclusions come last
+** filter=git-crypt          # Encrypt everything first
+*.log !filter !diff          # Then exclude logs (overrides **)
+```
+
+**git-crypt-guardian generates patterns in the correct order automatically.**
+
+### Pattern Types
+
+```gitattributes
+# Encrypt specific file
+secret.txt filter=git-crypt diff=git-crypt
+
+# Encrypt file pattern
+*.secret filter=git-crypt diff=git-crypt
+
+# Encrypt directory and all contents
+secrets/** filter=git-crypt diff=git-crypt
+
+# EXCLUDE from encryption
+logs/** !filter !diff
+*.log !filter !diff
+```
+
+### Verification
+
+Always verify your patterns work correctly:
+
+```bash
+# Check what will be encrypted
+git-crypt status
+
+# Files show as:
+# encrypted: file.txt              # Will be encrypted
+# not encrypted: file.log          # Will NOT be encrypted
+```
+
+### Files Committed Before .gitattributes
+
+**Important:** Files committed before `.gitattributes` remain unencrypted in git history:
+
+```bash
+# This is normal and expected:
+git-crypt status
+encrypted: file.txt *** WARNING: staged/committed version is NOT ENCRYPTED! ***
+```
+
+To properly encrypt existing files:
+1. Ensure `.gitattributes` is committed
+2. Re-stage files: `git rm --cached -r . && git add .`
+3. Commit: `git commit -m "Encrypt existing files"`
+4. Old unencrypted versions remain in git history (use `git filter-branch` if needed)
 
 ## Contributing
 
