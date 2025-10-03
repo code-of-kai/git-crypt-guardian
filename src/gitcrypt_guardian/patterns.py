@@ -46,13 +46,6 @@ class PatternProcessor:
         """
         lines: List[str] = [self.GITATTRIBUTES_HEADER]
 
-        # Add patterns that should never be encrypted
-        lines.append("# Files that should never be encrypted")
-        for pattern in self.NEVER_ENCRYPT:
-            lines.append(f"{pattern} !filter !diff")
-
-        lines.append("")
-
         # Generate patterns based on mode
         if self.config.mode == EncryptionMode.ALL:
             lines.extend(self._generate_all_mode())
@@ -65,11 +58,20 @@ class PatternProcessor:
 
     def _generate_all_mode(self) -> List[str]:
         """Generate patterns for 'all' mode."""
-        return [
-            "# Encrypt everything (except exclusions above)",
-            f"** {self.GIT_CRYPT_FILTER}",
-            f"** {self.GIT_CRYPT_MERGE}",
-        ]
+        lines = []
+
+        # First, encrypt everything
+        lines.append("# Encrypt everything by default")
+        lines.append(f"** {self.GIT_CRYPT_FILTER}")
+        lines.append(f"** {self.GIT_CRYPT_MERGE}")
+        lines.append("")
+
+        # Then exclude files that should never be encrypted
+        lines.append("# Files that should never be encrypted")
+        for pattern in self.NEVER_ENCRYPT:
+            lines.append(f"{pattern} !filter !diff")
+
+        return lines
 
     def _generate_exclude_mode(self) -> List[str]:
         """Generate patterns for 'exclude-dirs' mode."""
@@ -81,8 +83,14 @@ class PatternProcessor:
         lines.append(f"** {self.GIT_CRYPT_MERGE}")
         lines.append("")
 
-        # Then add exclusions (these override the above patterns)
-        lines.append("# Exclusions (do not encrypt)")
+        # Then add system exclusions (files that should never be encrypted)
+        lines.append("# Files that should never be encrypted")
+        for pattern in self.NEVER_ENCRYPT:
+            lines.append(f"{pattern} !filter !diff")
+        lines.append("")
+
+        # Then add user-defined exclusions
+        lines.append("# User-defined exclusions")
         for pattern in self.config.exclude_patterns:
             # Normalize pattern
             if pattern.endswith("/"):
